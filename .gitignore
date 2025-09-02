@@ -1,0 +1,19 @@
+# Add these to your .gitignore file to keep sensitive information secure
+credentials.json
+token.json
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+briefings/*.md
