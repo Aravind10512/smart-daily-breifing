@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Dashboard</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ accounts|length }}</h5>
+                        <p class="card-text">Connected Accounts</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ recent_tasks|length }}</h5>
+                        <p class="card-text">Recent Tasks</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title" id="agent-status">Loading...</h5>
+                        <p class="card-text">Agent Status</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Recent Tasks</h3>
+        {% if recent_tasks %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Scheduled</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in recent_tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.type }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if task.status == 'completed' else 'warning' }}">
+                                    {{ task.status }}
+                                </span>
+                            </td>
+                            <td>{{ task.scheduled_time }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted">No recent tasks found.</p>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <h3>Quick Actions</h3>
+        <div class="d-grid gap-2">
+            <a href="{{ url_for('add_account') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Account
+            </a>
+            <a href="{{ url_for('schedule_task') }}" class="btn btn-success">
+                <i class="fas fa-calendar-plus"></i> Schedule Task
+            </a>
+            <a href="{{ url_for('quick_tasks') }}" class="btn btn-info">
+                <i class="fas fa-bolt"></i> Quick Tasks
+            </a>
+            <a href="{{ url_for('agent_control') }}" class="btn btn-warning">
+                <i class="fas fa-cog"></i> Agent Control
+            </a>
+        </div>
+        
+        <h4 class="mt-4">Connected Accounts</h4>
+        {% for account in accounts %}
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <h6 class="card-title mb-1">{{ account.display_name }}</h6>
+                    <small class="text-muted">{{ account.email }}</small>
+                    <span class="badge bg-{{ 'success' if account.is_authenticated else 'danger' }} float-end">
+                        {{ 'Connected' if account.is_authenticated else 'Disconnected' }}
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// Update agent status
+fetch('/api/agent_status')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('agent-status').textContent = data.running ? 'Running' : 'Stopped';
+    });
+</script>
+{% endblock %}

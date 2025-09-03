@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Quick Tasks</h2>
+
+<p class="text-muted">Pre-configured task templates for common automation scenarios.</p>
+
+{% if not accounts %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        Please <a href="{{ url_for('add_account') }}">add an account</a> first to schedule tasks.
+    </div>
+{% else %}
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-sun text-warning"></i> Morning Meeting Prep
+                    </h5>
+                    <p class="card-text">Automatically prepare briefings for tomorrow's meetings at 8 AM.</p>
+                    
+                    <form method="POST" action="{{ url_for('schedule_quick_task', task_template='morning_prep') }}">
+                        <div class="mb-3">
+                            <select class="form-select" name="account_id" required>
+                                <option value="">Select account</option>
+                                {% for account in accounts %}
+                                    {% if account.is_authenticated %}
+                                        <option value="{{ account.account_id }}">{{ account.display_name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-calendar-plus"></i> Schedule for Tomorrow 8 AM
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-envelope text-primary"></i> Daily Email Summary
+                    </h5>
+                    <p class="card-text">Get a daily summary of unread emails at 9 AM.</p>
+                    
+                    <form method="POST" action="{{ url_for('schedule_quick_task', task_template='daily_email') }}">
+                        <div class="mb-3">
+                            <select class="form-select" name="account_id" required>
+                                <option value="">Select account</option>
+                                {% for account in accounts %}
+                                    {% if account.is_authenticated %}
+                                        <option value="{{ account.account_id }}">{{ account.display_name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus"></i> Schedule for Tomorrow 9 AM
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-chart-line text-success"></i> Weekly Calendar Analysis
+                    </h5>
+                    <p class="card-text">Analyze your calendar patterns every Monday at 10 AM.</p>
+                    
+                    <form method="POST" action="{{ url_for('schedule_quick_task', task_template='weekly_calendar') }}">
+                        <div class="mb-3">
+                            <select class="form-select" name="account_id" required>
+                                <option value="">Select account</option>
+                                {% for account in accounts %}
+                                    {% if account.is_authenticated %}
+                                        <option value="{{ account.account_id }}">{{ account.display_name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-calendar-plus"></i> Schedule for Next Monday 10 AM
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-exclamation-circle text-danger"></i> Urgent Email Summary
+                    </h5>
+                    <p class="card-text">Immediately analyze urgent and important unread emails.</p>
+                    
+                    <form method="POST" action="{{ url_for('schedule_quick_task', task_template='urgent_emails') }}">
+                        <div class="mb-3">
+                            <select class="form-select" name="account_id" required>
+                                <option value="">Select account</option>
+                                {% for account in accounts %}
+                                    {% if account.is_authenticated %}
+                                        <option value="{{ account.account_id }}">{{ account.display_name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-bolt"></i> Execute Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <h4>Custom Task Scheduling</h4>
+        <p class="text-muted">Need more control? Create custom tasks with specific parameters.</p>
+        <a href="{{ url_for('schedule_task') }}" class="btn btn-outline-primary">
+            <i class="fas fa-cog"></i> Advanced Task Scheduling
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

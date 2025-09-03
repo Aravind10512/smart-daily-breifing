@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Task Management</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span>Manage scheduled and completed tasks</span>
+        {% if selected_account %}
+            <br><small class="text-muted">Filtered by account: {{ selected_account }}</small>
+        {% endif %}
+    </div>
+    <div>
+        <a href="{{ url_for('schedule_task') }}" class="btn btn-primary me-2">
+            <i class="fas fa-calendar-plus"></i> Schedule Task
+        </a>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                Filter by Account
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('tasks') }}">All Accounts</a></li>
+                <li><hr class="dropdown-divider"></li>
+                {% for account in accounts %}
+                    <li><a class="dropdown-item" href="{{ url_for('tasks', account_id=account.account_id) }}">
+                        {{ account.display_name }}
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Type</th>
+                    <th>Account</th>
+                    <th>Status</th>
+                    <th>Scheduled</th>
+                    <th>Completed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>
+                        <strong>{{ task.title }}</strong>
+                        {% if task.description %}
+                            <br><small class="text-muted">{{ task.description[:100] }}...</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ task.type.replace('_', ' ').title() }}</span>
+                    </td>
+                    <td>
+                        {% for account in accounts %}
+                            {% if account.account_id == task.account_id %}
+                                {{ account.display_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% set status_colors = {
+                            'pending': 'warning',
+                            'in_progress': 'info', 
+                            'completed': 'success',
+                            'failed': 'danger',
+                            'cancelled': 'secondary'
+                        } %}
+                        <span class="badge bg-{{ status_colors.get(task.status, 'secondary') }}">
+                            {{ task.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td>{{ task.scheduled_time[:16] if task.scheduled_time else 'N/A' }}</td>
+                    <td>{{ task.completed_time[:16] if task.completed_time else 'N/A' }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#taskModal{{ loop.index }}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if task.status == 'pending' %}
+                                <button type="button" class="btn btn-outline-danger" onclick="cancelTask('{{ task.task_id }}')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Task Details Modal -->
+                        <div class="modal fade" id="taskModal{{ loop.index }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">{{ task.title }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Description:</strong> {{ task.description or 'No description' }}</p>
+                                        <p><strong>Type:</strong> {{ task.type.replace('_', ' ').title() }}</p>
+                                        <p><strong>Status:</strong> {{ task.status.replace('_', ' ').title() }}</p>
+                                        <p><strong>Scheduled:</strong> {{ task.scheduled_time }}</p>
+                                        {% if task.completed_time %}
+                                            <p><strong>Completed:</strong> {{ task.completed_time }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+        <h4>No tasks found</h4>
+        <p class="text-muted">Schedule your first task to get started with automation.</p>
+        <a href="{{ url_for('schedule_task') }}" class="btn btn-primary">
+            <i class="fas fa-calendar-plus"></i> Schedule Your First Task
+        </a>
+    </div>
+{% endif %}
+
+<script>
+function cancelTask(taskId) {
+    if (confirm('Are you sure you want to cancel this task?')) {
+        // Implementation for task cancellation
+        alert('Task cancellation feature coming soon!');
+    }
+}
+</script>
+{% endblock %}

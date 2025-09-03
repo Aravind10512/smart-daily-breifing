@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Agent Control Panel</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Autonomous Agent Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-md-4">
+                        <h3 id="agent-status-text" class="text-{{ 'success' if agent_running else 'danger' }}">
+                            {{ 'Running' if agent_running else 'Stopped' }}
+                        </h3>
+                        <p class="text-muted">Agent Status</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3>{{ accounts_count }}</h3>
+                        <p class="text-muted">Connected Accounts</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 id="pending-tasks-count">{{ pending_tasks }}</h3>
+                        <p class="text-muted">Pending Tasks</p>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    {% if agent_running %}
+                        <form method="POST" action="{{ url_for('stop_agent') }}" class="me-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-stop"></i> Stop Agent
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('start_agent') }}" class="me-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-play"></i> Start Agent
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    <form method="POST" action="{{ url_for('execute_pending') }}">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-bolt"></i> Execute Pending Tasks
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Agent Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Execution Settings</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-clock text-info"></i> Check interval: Every 60 seconds</li>
+                            <li><i class="fas fa-retry text-info"></i> Max retries: 3 attempts</li>
+                            <li><i class="fas fa-envelope text-info"></i> Notifications: Enabled</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Task Types Available</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-handshake text-success"></i> Meeting Preparation</li>
+                            <li><i class="fas fa-envelope text-success"></i> Email Summary</li>
+                            <li><i class="fas fa-chart-line text-success"></i> Calendar Analysis</li>
+                            <li><i class="fas fa-users text-success"></i> Contact Research</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Real-time Monitoring</h6>
+            </div>
+            <div class="card-body">
+                <div id="status-log" class="small" style="height: 300px; overflow-y: auto; background-color: #f8f9fa; padding: 10px; border-radius: 5px;">
+                    <div class="text-muted">Status updates will appear here...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('accounts') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-users"></i> Manage Accounts
+                    </a>
+                    <a href="{{ url_for('tasks') }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-tasks"></i> View All Tasks
+                    </a>
+                    <a href="{{ url_for('schedule_task') }}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-calendar-plus"></i> Schedule New Task
+                    </a>
+                    <a href="{{ url_for('quick_tasks') }}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-bolt"></i> Quick Tasks
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Real-time status updates
+function updateStatus() {
+    fetch('/api/agent_status')
+        .then(response => response.json())
+        .then(data => {
+            // Update status text
+            const statusText = document.getElementById('agent-status-text');
+            statusText.textContent = data.running ? 'Running' : 'Stopped';
+            statusText.className = data.running ? 'text-success' : 'text-danger';
+            
+            // Update pending tasks count
+            document.getElementById('pending-tasks-count').textContent = data.pending_tasks;
+            
+            // Add status log entry
+            const now = new Date().toLocaleTimeString();
+            const logEntry = `[${now}] Agent: ${data.running ? 'Running' : 'Stopped'}, Pending: ${data.pending_tasks}, Total: ${data.total_tasks}`;
+            addStatusLog(logEntry);
+        })
+        .catch(error => {
+            console.error('Error fetching status:', error);
+            addStatusLog(`[${new Date().toLocaleTimeString()}] Error fetching status`);
+        });
+}
+
+function addStatusLog(message) {
+    const log = document.getElementById('status-log');
+    const entry = document.createElement('div');
+    entry.textContent = message;
+    entry.className = 'text-sm mb-1';
+    
+    log.appendChild(entry);
+    
+    // Keep only last 20 entries
+    while (log.children.length > 20) {
+        log.removeChild(log.firstChild);
+    }
+    
+    // Scroll to bottom
+    log.scrollTop = log.scrollHeight;
+}
+
+// Update status every 30 seconds
+setInterval(updateStatus, 30000);
+
+// Initial status update
+updateStatus();
+</script>
+{% endblock %}

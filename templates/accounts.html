@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Account Management</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span>Manage your connected Google accounts</span>
+    <a href="{{ url_for('add_account') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Account
+    </a>
+</div>
+
+{% if accounts %}
+    <div class="row">
+        {% for account in accounts %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title">{{ account.display_name }}</h5>
+                            <p class="card-text text-muted">{{ account.email }}</p>
+                            {% if account.last_used %}
+                                <small class="text-muted">Last used: {{ account.last_used }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-{{ 'success' if account.is_authenticated else 'danger' }} mb-2">
+                                {{ 'Connected' if account.is_authenticated else 'Disconnected' }}
+                            </span>
+                            <br>
+                            <div class="btn-group-vertical btn-group-sm">
+                                <a href="{{ url_for('tasks', account_id=account.account_id) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-tasks"></i> Tasks
+                                </a>
+                                <a href="{{ url_for('schedule_task') }}?account_id={{ account.account_id }}" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-plus"></i> Schedule
+                                </a>
+                                {% if not account.is_authenticated %}
+                                <a href="{{ url_for('add_account') }}?email={{ account.email }}" class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-key"></i> Re-auth
+                                </a>
+                                {% endif %}
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmRemoveAccount('{{ account.account_id }}', '{{ account.display_name }}')">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+        <h4>No accounts connected</h4>
+        <p class="text-muted">Add your first Google account to get started with the autonomous agent.</p>
+        <a href="{{ url_for('add_account') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Your First Account
+        </a>
+    </div>
+{% endif %}
+
+<!-- Hidden form for account removal -->
+<form id="removeAccountForm" method="POST" style="display: none;">
+    <input type="hidden" name="_method" value="DELETE">
+</form>
+
+<script>
+function confirmRemoveAccount(accountId, displayName) {
+    if (confirm(`Are you sure you want to remove account "${displayName}"? This action cannot be undone.`)) {
+        const form = document.getElementById('removeAccountForm');
+        form.action = '/remove_account/' + accountId;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
